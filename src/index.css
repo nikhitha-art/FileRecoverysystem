@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, code, pre {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Windows Fluent-inspired light & dark ambient desktop canvas */
+.desktop-canvas {
+  background-color: #f4f6fb;
+  background-image:
+    radial-gradient(ellipse 75% 55% at 88% -8%, rgba(99, 102, 241, 0.09), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 15% 105%, rgba(124, 58, 237, 0.07), transparent 55%);
+}
+
+html.dark .desktop-canvas {
+  background-color: #080D1A;
+  background-image:
+    radial-gradient(ellipse 75% 55% at 88% -8%, rgba(99, 102, 241, 0.16), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 15% 105%, rgba(124, 58, 237, 0.12), transparent 55%);
+}
+
+/* Custom subtle scrollbars for both themes */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #edf1f7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #0B1121;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.36);
+}

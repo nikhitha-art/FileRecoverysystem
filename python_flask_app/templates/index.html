@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recycle Rescue – File Recovery System</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('rr_theme') === 'light') {
+          document.documentElement.classList.add('light');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Login Page (Name & Email) -->
+  <div id="login-view" class="login-shell">
+    <header class="login-header">
+      <div class="brand compact">
+        <div class="brand-icon">RR</div>
+        <div>
+          <div class="brand-title">Recycle Rescue</div>
+          <div class="brand-sub">File Recovery System</div>
+        </div>
+      </div>
+      <button type="button" id="btn-login-theme" class="btn btn-secondary theme-toggle-btn">Light Mode</button>
+    </header>
+    <main class="login-main">
+      <div class="login-card">
+        <div class="login-aside">
+          <div class="login-eyebrow">Desktop Recovery Vault</div>
+          <h1>Safe File Deletion, Quarantine &amp; Instant Restore</h1>
+          <p class="muted-small">Sign in with your name and email to access your local Recycle Bin vault, preview quarantined files, and recover documents.</p>
+        </div>
+        <form id="login-form" class="login-form">
+          <div>
+            <h2>Sign in to Recycle Rescue</h2>
+            <p class="muted-small">Enter your name and email address to start your local session.</p>
+          </div>
+          <div id="login-notice" class="toast success hidden"></div>
+          <div id="login-error" class="toast error hidden"></div>
+          <label class="field">
+            <span>Full Name</span>
+            <input id="login-name" type="text" required placeholder="e.g. Alex Morgan" />
+          </label>
+          <label class="field">
+            <span>Email Address</span>
+            <input id="login-email" type="email" required placeholder="e.g. alex@example.com" />
+          </label>
+          <button type="submit" id="btn-login-submit" class="btn btn-primary login-submit">Continue to Vault →</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- Main Desktop Application Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">RR</div>
+        <div>
+          <div class="brand-title">Recycle Rescue</div>
+          <div class="brand-sub">File Recovery System</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+        <button class="nav-btn" data-view="my-files">My Files</button>
+        <button class="nav-btn" data-view="recycle-bin">
+          <span>Recycle Bin</span>
+          <span id="nav-bin-count" class="nav-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="recovered">Recovered Files</button>
+        <button class="nav-btn" data-view="settings">Settings</button>
+      </nav>
+
+      <div class="sidebar-tools">
+        <button type="button" id="btn-sidebar-assistant" class="btn btn-secondary assistant-trigger">
+          <span>File Assistant</span>
+          <span class="mono">Ctrl+J</span>
+        </button>
+        <button type="button" id="btn-sidebar-theme" class="btn btn-secondary assistant-trigger theme-toggle-btn" style="margin-top:6px;">
+          <span>Light Mode</span>
+        </button>
+      </div>
+
+      <div class="capacity-box">
+        <div class="capacity-head">
+          <span>Bin Capacity</span>
+          <span id="sidebar-capacity-text" class="mono">0 B / 500 MB</span>
+        </div>
+        <div class="capacity-track">
+          <div id="sidebar-capacity-fill" class="capacity-fill" style="width: 0%"></div>
+        </div>
+        <p class="capacity-note">Application-level recycle bin for files managed in this app.</p>
+      </div>
+
+      <div class="user-footer">
+        <div class="user-meta">
+          <div id="sidebar-user-initials" class="user-avatar">U</div>
+          <div class="user-details">
+            <div id="sidebar-user-name" class="user-name">User</div>
+            <div id="sidebar-user-email" class="user-email">user@example.com</div>
+          </div>
+        </div>
+        <button type="button" id="btn-sidebar-logout" class="btn btn-danger btn-sm">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span class="muted">Recycle Rescue</span>
+          <span class="sep">/</span>
+          <strong id="page-title">Dashboard</strong>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-topbar-theme" class="btn btn-secondary theme-toggle-btn">Light Mode</button>
+          <button id="btn-empty-bin-top" class="btn btn-danger hidden">Empty Recycle Bin</button>
+          <button id="btn-open-assistant" class="btn btn-secondary">Ask Assistant</button>
+          <button id="btn-open-upload" class="btn btn-primary">Upload Files</button>
+          <button id="btn-topbar-logout" class="btn btn-secondary">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- Dashboard -->
+        <section id="view-dashboard" class="view active">
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">Total Deleted Files</div>
+              <div id="kpi-total-deleted" class="kpi-value mono">0</div>
+              <div class="kpi-sub">All-time files moved to bin</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Available for Recovery</div>
+              <div id="kpi-recoverable" class="kpi-value mono">0</div>
+              <div class="kpi-sub">Currently inside Recycle Bin</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Space Occupied in Bin</div>
+              <div id="kpi-bin-space" class="kpi-value mono">0 B</div>
+              <div id="kpi-quota-sub" class="kpi-sub">Quota limit 500 MB</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Files Restored</div>
+              <div id="kpi-recovered" class="kpi-value mono">0</div>
+              <div id="kpi-active-sub" class="kpi-sub">0 active files in vault</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Recently Deleted Files</h2>
+                <p class="muted-small">Preview or restore deleted files back to their original folder.</p>
+              </div>
+              <button class="btn-link" onclick="switchView('recycle-bin')">Open Recycle Bin →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>File Name</th>
+                    <th>Type</th>
+                    <th>Original Location</th>
+                    <th class="right">Size</th>
+                    <th>Deleted</th>
+                    <th class="right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-deleted-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- My Files -->
+        <section id="view-my-files" class="view">
+          <div class="panel pad">
+            <div class="folder-header">
+              <div>
+                <h2>Local Vault Folders</h2>
+                <p class="muted-small">Upload files into folders or remove empty folders to test fallback recovery.</p>
+              </div>
+              <div class="inline-form">
+                <input id="new-folder-input" type="text" placeholder="New folder name..." />
+                <button id="btn-create-folder" class="btn btn-secondary">New Folder</button>
+              </div>
+            </div>
+            <div id="folder-chips" class="folder-list"></div>
+          </div>
+
+          <div class="toolbar">
+            <input id="active-search" type="text" placeholder="Search active files..." />
+            <div class="inline-actions">
+              <button id="btn-bulk-delete" class="btn btn-danger hidden">Move Selected to Bin</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="w-check"><input type="checkbox" id="active-select-all" /></th>
+                    <th>File Name</th>
+                    <th>Type</th>
+                    <th>Folder</th>
+                    <th class="right">Size</th>
+                    <th>Added</th>
+                    <th class="right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="active-files-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recycle Bin -->
+        <section id="view-recycle-bin" class="view">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input id="bin-search" type="text" placeholder="Search deleted files..." />
+              <select id="bin-category">
+                <option value="all">All Types</option>
+                <option value="image">Images</option>
+                <option value="pdf">PDFs</option>
+                <option value="document">Documents</option>
+                <option value="video">Videos</option>
+                <option value="other">Other</option>
+              </select>
+              <select id="bin-sort">
+                <option value="date_desc">Newest Deleted</option>
+                <option value="date_asc">Oldest Deleted</option>
+                <option value="name_asc">Name (A-Z)</option>
+                <option value="size_desc">Largest Size</option>
+              </select>
+            </div>
+            <div class="inline-actions">
+              <button id="btn-bin-restore-sel" class="btn btn-success hidden">Restore Selected</button>
+              <button id="btn-bin-perm-sel" class="btn btn-danger hidden">Delete Permanently</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="w-check"><input type="checkbox" id="bin-select-all" /></th>
+                    <th>File Name</th>
+                    <th>Type</th>
+                    <th>Original Location</th>
+                    <th class="right">Size</th>
+                    <th>Deleted Date</th>
+                    <th class="right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="bin-files-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recovered Files -->
+        <section id="view-recovered" class="view">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Recovered Files History</h2>
+                <p class="muted-small">Audit trail of every file restored from the Recycle Bin.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>File Name</th>
+                    <th>Type</th>
+                    <th>Recovery Path</th>
+                    <th class="right">Size</th>
+                    <th>Restored On</th>
+                    <th class="right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recovered-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings -->
+        <section id="view-settings" class="view">
+          <div class="settings-top-grid">
+            <div class="panel pad inline-between">
+              <div>
+                <h2>Appearance &amp; Theme</h2>
+                <p id="settings-theme-label" class="muted-small">Currently active: Dark Mode</p>
+              </div>
+              <button type="button" id="btn-settings-theme" class="btn btn-secondary theme-toggle-btn">Light Mode</button>
+            </div>
+            <div class="panel pad inline-between">
+              <div>
+                <h2>Signed-in Account</h2>
+                <p id="settings-user-label" class="muted-small">—</p>
+              </div>
+              <button type="button" id="btn-settings-logout" class="btn btn-danger">Sign Out</button>
+            </div>
+          </div>
+
+          <div class="panel pad">
+            <h2>Storage &amp; Recovery Settings</h2>
+            <p class="muted-small">Saved in SQLite (data/recycle_rescue.db).</p>
+            <form id="settings-form" class="settings-grid">
+              <label>
+                <span>Recycle Bin Quota (MB)</span>
+                <input id="set-quota" type="number" min="10" value="500" />
+              </label>
+              <label>
+                <span>Warning Threshold (%)</span>
+                <input id="set-warn" type="number" min="10" max="99" value="80" />
+              </label>
+              <label>
+                <span>Default Upload Folder</span>
+                <select id="set-default-folder"></select>
+              </label>
+              <label>
+                <span>Retention Advisory (Days)</span>
+                <input id="set-retention" type="number" min="1" value="30" />
+              </label>
+              <div class="settings-actions">
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- File Assistant Drawer -->
+  <div id="assistant-drawer" class="drawer hidden">
+    <div class="drawer-backdrop" onclick="closeAssistant()"></div>
+    <aside class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h3>File Finder Assistant</h3>
+          <p class="muted-small">Locations, storage sizes & disk paths · Ctrl+J</p>
+        </div>
+        <button type="button" class="btn-close" onclick="closeAssistant()">✕</button>
+      </div>
+      <div class="drawer-prompts">
+        <button type="button" class="prompt-chip" onclick="sendAssistantPrompt('Where are all my files located and how much storage does each occupy?')">All files & storage</button>
+        <button type="button" class="prompt-chip" onclick="sendAssistantPrompt('Which files are currently deleted in the Recycle Bin?')">Deleted files</button>
+        <button type="button" class="prompt-chip" onclick="sendAssistantPrompt('Which files occupy the largest storage?')">Largest files</button>
+      </div>
+      <div id="assistant-messages" class="drawer-messages"></div>
+      <form id="assistant-form" class="drawer-input">
+        <input id="assistant-input" type="text" placeholder="Ask where a file is or how much space it uses..." />
+        <button type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Upload Modal -->
+  <div id="modal-upload" class="modal hidden">
+    <form id="upload-form" class="modal-card">
+      <div class="modal-head">
+        <h3>Upload Files</h3>
+        <button type="button" class="btn-close" onclick="closeModal('modal-upload')">✕</button>
+      </div>
+      <label class="field">
+        <span>Target Folder</span>
+        <select id="upload-folder-select"></select>
+      </label>
+      <label class="field">
+        <span>Choose Files from Computer</span>
+        <input id="upload-file-input" type="file" multiple required />
+      </label>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-upload')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Upload</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Preview Modal -->
+  <div id="modal-preview" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="preview-title">File Preview</h3>
+          <p id="preview-subtitle" class="muted-small"></p>
+        </div>
+        <button type="button" class="btn-close" onclick="closeModal('modal-preview')">✕</button>
+      </div>
+      <div id="preview-body" class="preview-body"></div>
+      <div id="preview-actions" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- Restore Destination Modal -->
+  <div id="modal-dest" class="modal hidden">
+    <form id="dest-form" class="modal-card">
+      <div class="modal-head">
+        <h3>Choose Recovery Destination</h3>
+        <button type="button" class="btn-close" onclick="closeModal('modal-dest')">✕</button>
+      </div>
+      <p id="dest-message" class="muted-small"></p>
+      <label class="field">
+        <span>Select Existing Folder</span>
+        <select id="dest-folder-select"></select>
+      </label>
+      <label class="field">
+        <span>Or Create New Folder Name</span>
+        <input id="dest-custom-input" type="text" placeholder="Leave blank to use selected folder" />
+      </label>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-dest')">Cancel</button>
+        <button type="submit" class="btn btn-success">Confirm Restore</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

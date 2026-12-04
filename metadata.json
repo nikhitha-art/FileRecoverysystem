@@ -1,0 +1,6 @@
+{
+  "name": "Recycle Rescue – File Recovery System",
+  "description": "Desktop-grade file recovery and recycle bin management system with SQLite persistence, local file storage, inline previews, and flexible restoration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
